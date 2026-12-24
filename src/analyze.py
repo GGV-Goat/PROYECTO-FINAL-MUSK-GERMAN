@@ -80,6 +80,12 @@ def generate_report():
     sales_category = read_sales().groupby("category")["amount"].sum()
     sales_by_category = sales_category.to_dict()
 
+    monthly_sales_old = read_sales()
+    month_date = pd.to_datetime(monthly_sales_old["date"])
+    monthly_sales_old["month"] = month_date.dt.to_period("M").astype(str)
+    monthly_sales_not_dictionary = monthly_sales_old.groupby("month")["amount"].sum()
+    monthly_sales = monthly_sales_not_dictionary.to_dict()
+
               
     return {
         "summary": {
@@ -90,7 +96,8 @@ def generate_report():
         "clients": dictionary_clients,
         "high_spending_clients": high_spending_clients,
         "top_client_by_country": top_client_by_country,
-        "sales_by_category": sales_by_category
+        "sales_by_category": sales_by_category, 
+        "monthly_sales": monthly_sales
         }
 
 
