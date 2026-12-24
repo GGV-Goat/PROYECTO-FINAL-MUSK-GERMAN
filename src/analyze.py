@@ -28,9 +28,9 @@ def create_sales(table):
     return list_objects_sale
 
 def generate_report():
-    clients = create_clients(read_clients())
+    clients = create_clients(read_clients()) #Es una lista de objetos, tiene los objetos de cada cliente
     sales = create_sales(read_sales()) #Es una lista de objetos, tiene todos los valores de sale
-    client_collection = ClientCollection(clients)
+    client_collection = ClientCollection(clients) #Es un objeto de la lista de objetos (client), sirve para aplicar sus métodos
     sale_collection = SalesCollection(sales) #Es un objeto con una lista de objetos, permite aplicar sus métodos
 
     total_clients = len(clients)
@@ -44,6 +44,21 @@ def generate_report():
 
     dictionary_clients = []
     high_spending_clients = []
+    top_client_by_country = {}
+
+    def higher_top_client_by_country(client):
+        def find_id_by_name(name):
+            for client in clients:
+                if client.name == name:
+                    return client.client_id
+        if client.country not in top_client_by_country:
+            return client.name
+        elif client.country in top_client_by_country:
+            if sale_collection.total_amount_by_client(find_id_by_name(top_client_by_country[client.country])) < total_amount_client:
+                return client.name
+            else: 
+                return top_client_by_country[client.country]
+
     for client in clients:#clients es la lista de objetos de los clientes, y client seia cada objeto
 
         total_amount_client = sale_collection.total_amount_by_client(client.client_id)
@@ -60,6 +75,9 @@ def generate_report():
         if total_amount_client > 500:
             high_spending_clients.append(client.name)
 
+        top_client_by_country[client.country] = higher_top_client_by_country(client)
+
+              
     return {
         "summary": {
             "total_clients": total_clients,
@@ -67,5 +85,6 @@ def generate_report():
             "total_revenue": total_revenue
             },
         "clients": dictionary_clients,
-        "high_spending_clients": high_spending_clients
+        "high_spending_clients": high_spending_clients,
+        "top_client_by_country": top_client_by_country
         }
