@@ -43,22 +43,29 @@ def generate_report():
     total_revenue = sum(total_revenue_all)
 
     dictionary_clients = []
+    high_spending_clients = []
     for client in clients:#clients es la lista de objetos de los clientes, y client seia cada objeto
+
         total_amount_client = sale_collection.total_amount_by_client(client.client_id)
         total_sales_client = len(sale_collection.sales_by_client(client.client_id))
         average_sale_client = round(sale_collection.average_sale_by_client(client.client_id), 2)
+
         dictionary_clients.append({
             "client_id": client.client_id, 
             "name": client.name, 
             "total_spent": total_amount_client, 
             "sale_count": total_sales_client, 
             "average_sale": average_sale_client})
-    
+        
+        if total_amount_client > 500:
+            high_spending_clients.append(client.name)
+
     return {
         "summary": {
             "total_clients": total_clients,
             "total_sales": total_sales,
             "total_revenue": total_revenue
             },
-        "clients": dictionary_clients
+        "clients": dictionary_clients,
+        "high_spending_clients": high_spending_clients
         }
