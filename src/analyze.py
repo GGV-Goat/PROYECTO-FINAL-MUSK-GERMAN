@@ -100,4 +100,10 @@ def generate_report():
         "monthly_sales": monthly_sales
         }
 
+def save_report(report):
+    with open("final_report.json", "w", encoding="utf-8") as archivo:
+        json.dump(report, archivo, indent=4)
 
+
+if __name__ == "__main__":
+    save_report(generate_report())
