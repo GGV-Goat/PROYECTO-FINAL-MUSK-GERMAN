@@ -2,6 +2,8 @@ import json
 import pandas as pd
 from src.client import Client
 from src.sale import Sale
+from src.client_collection import ClientCollection
+from src.sales_collection import SalesCollection
 
 def read_clients():
     with open("data/clients.json", encoding="utf-8") as archivo:
@@ -25,3 +27,26 @@ def create_sales(table):
         list_objects_sale.append(Sale(list_sale["sale_id"], list_sale["client_id"], list_sale["product"], list_sale["category"], list_sale["amount"], list_sale["date"]))
     return list_objects_sale
 
+def generate_report():
+    clients = create_clients(read_clients())
+    sales = create_sales(read_sales()) #Es una lista de objetos, tiene todos los valores de sale
+    client = ClientCollection(clients)
+    sale = SalesCollection(sales) #Es un objeto de una lista de objetos, permite aplicar sus métodos
+
+    total_clients = len(clients)
+    total_sales = len(sales) 
+
+    total_revenue_all = []
+    for total_sale in sales: #total_sale seria un objeto de la lista de sales
+        total_revenue_all.append(total_sale.amount)  #Y ya lo llamo como deberia llamarse self.amount = amount, y el self se sustituye por el nombre
+
+    total_revenue = sum(total_revenue_all)
+
+
+    return {
+        "summary": {
+            "total_clients": total_clients,
+            "total_sales": total_sales,
+            "total_revenue": total_revenue
+        }
+    }
