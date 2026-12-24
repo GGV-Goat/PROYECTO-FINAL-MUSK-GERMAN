@@ -77,6 +77,9 @@ def generate_report():
 
         top_client_by_country[client.country] = higher_top_client_by_country(client)
 
+    sales_category = read_sales().groupby("category")["amount"].sum()
+    sales_by_category = sales_category.to_dict()
+
               
     return {
         "summary": {
@@ -86,5 +89,8 @@ def generate_report():
             },
         "clients": dictionary_clients,
         "high_spending_clients": high_spending_clients,
-        "top_client_by_country": top_client_by_country
+        "top_client_by_country": top_client_by_country,
+        "sales_by_category": sales_by_category
         }
+
+
