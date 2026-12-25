@@ -37,16 +37,16 @@ def top_client_by_category(clients, sales, category):
     list_category = filter_sales_by_category(sales, category)
     number_sales_client_category = {}
     for client in clients:
-        number_sales_client_category[client.name] = 0
+        number_sales_client_category[client.client_id] = 0
     for sale in list_category: 
         for client in clients:
             if sale.client_id == client.client_id:
-                number_sales_client_category[client.name] += 1
+                number_sales_client_category[client.client_id] += 1
     top_client_category = 0
     best_client_category = {"name": None}
     for client in clients:
-        if number_sales_client_category[client.name] > top_client_category:
-            top_client_category = number_sales_client_category[client.name]
+        if number_sales_client_category[client.client_id] > top_client_category:
+            top_client_category = number_sales_client_category[client.client_id]
             best_client_category["name"] = client.name
     return best_client_category["name"]
 
@@ -100,7 +100,7 @@ def generate_report():
     for country in top_client_by_country:
         client_id = top_client_by_country[country]
         top_client_by_country[country] = client_collection.get_client_by_id(client_id).name  
-          
+
     table_merged = merge_clients_sales(read_clients(), read_sales())
     sales_category = table_merged.groupby("category")["amount"].sum()
     sales_by_category = sales_category.to_dict()
