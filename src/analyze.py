@@ -4,6 +4,7 @@ from src.client import Client
 from src.sale import Sale
 from src.client_collection import ClientCollection
 from src.sales_collection import SalesCollection
+from src.functional_utils import filter_sales_by_category
 
 def read_clients():
     with open("data/clients.json", encoding="utf-8") as archivo:
@@ -26,6 +27,25 @@ def create_sales(table):
     for list_sale in list_sales:
         list_objects_sale.append(Sale(list_sale["sale_id"], list_sale["client_id"], list_sale["product"], list_sale["category"], list_sale["amount"], list_sale["date"]))
     return list_objects_sale
+
+def top_client_by_category(clients, sales, category):
+    list_category = filter_sales_by_category(sales, category)
+    number_sales_client_category = {}
+    for client in clients:
+        number_sales_client_category[client.name] = 0
+    for sale in list_category: #Antes estaba mal, porque creia que list_category contenia los procustos, y no, contiene los sales de esa categoria
+            for client in clients:
+                if sale.client_id == client.client_id:
+                    number_sales_client_category[client.name] += 1
+    top_client_category = 0
+    best_client_category = {"name": None} #Lo cambio por 0 porque es mejor y no hay tanto lio,  ahora lo del primero si hay empate se cumple
+    for client in clients:
+        if number_sales_client_category[client.name] > top_client_category:
+            top_client_category = number_sales_client_category[client.name]
+            best_client_category["name"] = client.name
+    return best_client_category["name"]
+
+
 
 def generate_report():
     clients = create_clients(read_clients()) #Es una lista de objetos, tiene los objetos de cada cliente
