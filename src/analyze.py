@@ -28,6 +28,11 @@ def create_sales(table):
         list_objects_sale.append(Sale(list_sale["sale_id"], list_sale["client_id"], list_sale["product"], list_sale["category"], list_sale["amount"], list_sale["date"]))
     return list_objects_sale
 
+def merge_clients_sales(rows, table):
+    table_rows =  pd.DataFrame(rows)
+    combined = table.merge(table_rows, on="client_id")
+    return combined
+
 def top_client_by_category(clients, sales, category):
     list_category = filter_sales_by_category(sales, category)
     number_sales_client_category = {}
@@ -97,10 +102,11 @@ def generate_report():
 
         top_client_by_country[client.country] = higher_top_client_by_country(client)
 
-    sales_category = read_sales().groupby("category")["amount"].sum()
+    table_merged = merge_clients_sales(read_clients(), read_sales())
+    sales_category = table_merged.groupby("category")["amount"].sum()
     sales_by_category = sales_category.to_dict()
 
-    monthly_sales_old = read_sales()
+    monthly_sales_old = table_merged
     month_date = pd.to_datetime(monthly_sales_old["date"])
     monthly_sales_old["month"] = month_date.dt.to_period("M").astype(str)
     monthly_sales_not_dictionary = monthly_sales_old.groupby("month")["amount"].sum()
