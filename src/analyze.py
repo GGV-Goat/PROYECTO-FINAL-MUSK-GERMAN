@@ -38,12 +38,12 @@ def top_client_by_category(clients, sales, category):
     number_sales_client_category = {}
     for client in clients:
         number_sales_client_category[client.name] = 0
-    for sale in list_category: #Antes estaba mal, porque creia que list_category contenia los procustos, y no, contiene los sales de esa categoria
-            for client in clients:
-                if sale.client_id == client.client_id:
-                    number_sales_client_category[client.name] += 1
+    for sale in list_category: 
+        for client in clients:
+            if sale.client_id == client.client_id:
+                number_sales_client_category[client.name] += 1
     top_client_category = 0
-    best_client_category = {"name": None} #Lo cambio por 0 porque es mejor y no hay tanto lio,  ahora lo del primero si hay empate se cumple
+    best_client_category = {"name": None}
     for client in clients:
         if number_sales_client_category[client.name] > top_client_category:
             top_client_category = number_sales_client_category[client.name]
@@ -53,17 +53,17 @@ def top_client_by_category(clients, sales, category):
 
 
 def generate_report():
-    clients = create_clients(read_clients()) #Es una lista de objetos, tiene los objetos de cada cliente
-    sales = create_sales(read_sales()) #Es una lista de objetos, tiene todos los valores de sale
-    client_collection = ClientCollection(clients) #Es un objeto de la lista de objetos (client), sirve para aplicar sus métodos
-    sale_collection = SalesCollection(sales) #Es un objeto con una lista de objetos, permite aplicar sus métodos
+    clients = create_clients(read_clients()) 
+    sales = create_sales(read_sales()) 
+    client_collection = ClientCollection(clients) 
+    sale_collection = SalesCollection(sales) 
 
     total_clients = len(clients)
     total_sales = len(sales) 
 
     total_revenue_all = []
-    for total_sale in sales: #total_sale seria un objeto de la lista de sales
-        total_revenue_all.append(total_sale.amount)  #Y ya lo llamo como deberia llamarse self.amount = amount, y el self se sustituye por el nombre
+    for total_sale in sales: 
+        total_revenue_all.append(total_sale.amount)
 
     total_revenue = sum(total_revenue_all)
 
@@ -72,19 +72,14 @@ def generate_report():
     top_client_by_country = {}
 
     def higher_top_client_by_country(client):
-        def find_id_by_name(name):
-            for client in clients:
-                if client.name == name:
-                    return client.client_id
         if client.country not in top_client_by_country:
-            return client.name
-        elif client.country in top_client_by_country:
-            if sale_collection.total_amount_by_client(find_id_by_name(top_client_by_country[client.country])) < total_amount_client:
-                return client.name
-            else: 
-                return top_client_by_country[client.country]
+            return client.client_id
+        elif sale_collection.total_amount_by_client(top_client_by_country[client.country]) < total_amount_client:
+            return client.client_id
+        else:
+            return top_client_by_country[client.country]
 
-    for client in clients:#clients es la lista de objetos de los clientes, y client seia cada objeto
+    for client in clients:
 
         total_amount_client = sale_collection.total_amount_by_client(client.client_id)
         total_sales_client = len(sale_collection.sales_by_client(client.client_id))
@@ -102,6 +97,10 @@ def generate_report():
 
         top_client_by_country[client.country] = higher_top_client_by_country(client)
 
+    for country in top_client_by_country:
+        client_id = top_client_by_country[country]
+        top_client_by_country[country] = client_collection.get_client_by_id(client_id).name  
+          
     table_merged = merge_clients_sales(read_clients(), read_sales())
     sales_category = table_merged.groupby("category")["amount"].sum()
     sales_by_category = sales_category.to_dict()
